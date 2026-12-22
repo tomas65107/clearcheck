@@ -1,6 +1,7 @@
 package com.tomas65107.clearcheck.ui;
 
-import com.tomas65107.clearcheck.clearcheck;
+import com.tomas65107.managers.ColorsManager;
+import com.tomas65107.managers.DirectoryManager;
 import com.tomas65107.managers.TokenManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -12,11 +13,13 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static com.tomas65107.clearcheck.TextCutter.cutTextComponent;
+import static com.tomas65107.helpers.ColorHelper.rgb;
 
 public class SavedTokensScreen extends Screen {
 
@@ -52,7 +55,7 @@ public class SavedTokensScreen extends Screen {
                 Button.builder(
                                 Component.literal("Open folder"),
                                 b -> {
-                                    Util.getPlatform().openPath(Path.of(clearcheck.CLEARCHECK_DIR));
+                                    Util.getPlatform().openPath(Path.of(DirectoryManager.CLEARCHECK_DIR));
                                 }
                         )
                         .bounds(x + buttonWidth + spacing, y, buttonWidth, buttonHeight)
@@ -61,12 +64,39 @@ public class SavedTokensScreen extends Screen {
 
         this.addRenderableWidget(
                 Button.builder(
-                                Component.translatable("mco.snapshotRealmsPopup.urlText"),
+                                Component.translatable("gui.clearcheck.open_docs"),
                                 button -> ConfirmLinkScreen.confirmLinkNow(this, "https://docs.tomas65107.dev/clearcheck/", true)
                         )
                         .bounds(x + (buttonWidth + spacing) * 2, y, buttonWidth, buttonHeight)
                         .build()
         );
+
+
+
+        if (scrolllist.isEmpty()) {
+            this.addRenderableWidget(
+                    Button.builder(
+                                    Component.translatable("gui.clearcheck.open_website"),
+                                    button -> ConfirmLinkScreen.confirmLinkNow(this, "https://docs.tomas65107.dev/clearcheck/tokens", true)
+                            )
+                            .bounds((this.width / 2)-144, 87+18, 160, buttonHeight)
+                            .build()
+            );
+
+            this.addRenderableWidget(new ToastWidget(
+                    ResourceLocation.fromNamespaceAndPath("clearcheck", "textures/gui/sprites/icon_info.png"),
+                    Component.literal(Component.translatable("gui.clearcheck.toast.already_have_tokens").getString() + "\n\n").withColor(rgb(ColorsManager.HEADER)),
+                    rgb(ColorsManager.HEADER), (width-350)/2, 87, 350
+            ));
+        }
+
+        if (DirectoryManager.IS_SANDBOXED) {
+            this.addRenderableWidget(new ToastWidget(
+                    ResourceLocation.fromNamespaceAndPath("clearcheck", "textures/gui/sprites/icon_warning.png"),
+                    Component.translatable("gui.clearcheck.toast.sandbox_quick_message").withColor(rgb(ColorsManager.HEADER_WARNING)),
+                    rgb(ColorsManager.HEADER_WARNING), (width - 460) / 2, height - 78, 460
+            ));
+        }
 
     }
 
@@ -89,7 +119,7 @@ public class SavedTokensScreen extends Screen {
 
         if (scrolllist.isEmpty()) {
             int Yindex = 44;
-            for (var comp : cutTextComponent(Component.translatable("gui.clearcheck.no_tokens"), 0, 270, true)) {
+            for (var comp : cutTextComponent(Component.translatable("gui.clearcheck.no_tokens"), 0, 350, true)) {
                 guiGraphics.drawCenteredString(
                         this.font,
                         comp.copy().withStyle(ChatFormatting.RED),
@@ -102,7 +132,7 @@ public class SavedTokensScreen extends Screen {
 
             Yindex+= 10;
 
-            for (var comp : cutTextComponent(Component.translatable("gui.clearcheck.no_tokens_tip"), 0, 270, true)) {
+            for (var comp : cutTextComponent(Component.translatable("gui.clearcheck.no_tokens_tip"), 0, 350, true)) {
                 guiGraphics.drawCenteredString(
                         this.font,
                         comp.copy().withStyle(ChatFormatting.GRAY),

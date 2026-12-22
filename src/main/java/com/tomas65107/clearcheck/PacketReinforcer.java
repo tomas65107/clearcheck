@@ -2,7 +2,7 @@ package com.tomas65107.clearcheck;
 
 import com.google.gson.Gson;
 import com.tomas65107.clearcheck.ui.NotAllowedEntry;
-import com.tomas65107.managers.DataManager;
+import com.tomas65107.managers.ServerDataManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +26,7 @@ public class PacketReinforcer {
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!FMLEnvironment.dist.isDedicatedServer()) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        DataManager.load();
+        ServerDataManager.load();
 
         // Start handshake timer
         handshakeMap.put(player, 0);

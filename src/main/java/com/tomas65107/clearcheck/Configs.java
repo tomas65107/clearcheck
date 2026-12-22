@@ -25,9 +25,13 @@ public class Configs {
             comment("Manage, if you want to opt-out from sharing your set operating-system username with the server you're connecting to!")
             .define("share_username", true);
 
-    public static final ModConfigSpec.BooleanValue HIDE_CONSENT_SCREEN = CLIENT_BUILDER.
-            comment("Whether to show the consent screen again. This screen is normally shown only once after the first installation.")
-            .define("hide_consent_screen", false);
+    public static final ModConfigSpec.BooleanValue CONSENT_GIVEN = CLIENT_BUILDER.
+            comment("Whether you acknowledge and understand the use of your data. This shows a screen that is normally shown only once after the first installation. More info: https://docs.tomas65107.dev/clearcheck/transparency")
+            .define("consent_given", false);
+
+    public static final ModConfigSpec.BooleanValue SUPPRESS_SANDBOXING_SCREEN = CLIENT_BUILDER.
+            comment("This is only relevant if you have sandboxing enabled. This hides the warning screen upon first launch with sandboxing enabled.")
+            .define("suppress_sandboxing_screen", false);
 
     static final ModConfigSpec CLEARCHECK_CONFIG_CLIENT = CLIENT_BUILDER.build();
 }

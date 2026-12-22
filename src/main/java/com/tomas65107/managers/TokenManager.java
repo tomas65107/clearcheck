@@ -3,7 +3,6 @@ package com.tomas65107.managers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import com.tomas65107.clearcheck.clearcheck;
 import com.tomas65107.helpers.Security;
 import net.neoforged.fml.loading.FMLEnvironment;
 
@@ -23,9 +22,9 @@ public class TokenManager {
 
     static {
         if (FMLEnvironment.dist.isClient()) {
-            TOKENS_FILE = new File(clearcheck.CLEARCHECK_DIR, "tokens.json");
+            TOKENS_FILE = new File(DirectoryManager.CLEARCHECK_DIR, "tokens.json");
         } else {
-            TOKENS_FILE = new File(clearcheck.CLEARCHECK_DIR, "player_signatures.json");
+            TOKENS_FILE = new File(DirectoryManager.CLEARCHECK_DIR, "player_signatures.json");
         }
     }
 

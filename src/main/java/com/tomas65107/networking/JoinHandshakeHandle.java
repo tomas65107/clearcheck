@@ -6,7 +6,7 @@ import com.tomas65107.clearcheck.Configs;
 import com.tomas65107.clearcheck.clearcheck;
 import com.tomas65107.helpers.Security;
 import com.tomas65107.clearcheck.ui.NotAllowedEntry;
-import com.tomas65107.managers.DataManager;
+import com.tomas65107.managers.ServerDataManager;
 import com.tomas65107.managers.ServerSecret;
 import com.tomas65107.managers.TokenManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,10 +30,10 @@ public class JoinHandshakeHandle {
 
             // Packet reinforcement and logging
             LOGGER.info("Player [" + playerName + "] joined with correct packets and metadata: '"+ payload.userData() + "'. More info in clearcheck file");
-            DataManager.lastLoginPlayerHistory.put(playerName, payload.userData());
-            DataManager.lastLoginPlayerModsAndPacks.put(playerName, "| MOD DATA |  "+payload.modList() + "          | PACKS DATA |  "+payload.packList());
+            ServerDataManager.lastLoginPlayerHistory.put(playerName, payload.userData());
+            ServerDataManager.lastLoginPlayerModsAndPacks.put(playerName, "| MOD DATA |  "+payload.modList() + "          | PACKS DATA |  "+payload.packList());
             PacketReinforcer.removePlayerFromQueue((ServerPlayer) ctx.player());
-            DataManager.save();
+            ServerDataManager.save();
 
             // Token validation
             if (Configs.PERFORM_AUTH.get()) {
@@ -69,14 +69,14 @@ public class JoinHandshakeHandle {
             //Detecting disallowed assets
             List<NotAllowedEntry> notAllowedEntries = new ArrayList<>();
 
-            for (String disallowedAsset : DataManager.notAllowedContent) {
+            for (String disallowedAsset : ServerDataManager.notAllowedContent) {
                 String keyword = disallowedAsset.toLowerCase();
 
                 for (String line : payload.modList().split("\\R")) {
                     String lowerLine = line.toLowerCase();
 
                     if (lowerLine.contains(keyword)
-                            && DataManager.whitelistContent.stream()
+                            && ServerDataManager.whitelistContent.stream()
                             .map(String::toLowerCase) .noneMatch(lowerLine::contains)) {
                         notAllowedEntries.add(new NotAllowedEntry(NotAllowedEntry.Types.MOD, line));
 
@@ -87,7 +87,7 @@ public class JoinHandshakeHandle {
                     String lowerLine = line.toLowerCase();
 
                     if (lowerLine.contains(keyword)
-                            && DataManager.whitelistContent.stream()
+                            && ServerDataManager.whitelistContent.stream()
                             .map(String::toLowerCase) .noneMatch(lowerLine::contains)) {
                         notAllowedEntries.add(new NotAllowedEntry(NotAllowedEntry.Types.PACK, line));
 
@@ -96,10 +96,10 @@ public class JoinHandshakeHandle {
             }
 
             if (!notAllowedEntries.isEmpty()) {
-                DataManager.lastLoginPlayerBannedModifications.put(playerName, String.join("\n", notAllowedEntries.stream()
+                ServerDataManager.lastLoginPlayerBannedModifications.put(playerName, String.join("\n", notAllowedEntries.stream()
                         .map(entry -> entry.type.formatted + entry.modName)
                         .toList()));
-                DataManager.save();
+                ServerDataManager.save();
                 PacketReinforcer.disconnectBannedAssets((ServerPlayer) ctx.player(), notAllowedEntries);
             }
 

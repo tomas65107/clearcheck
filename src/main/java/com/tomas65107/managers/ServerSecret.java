@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.Random;
 
 public class ServerSecret {
-    public static final File SERVER_SECRET = new File(clearcheck.CLEARCHECK_DIR, "server_secret.dat");
+    public static final File SERVER_SECRET = new File(DirectoryManager.CLEARCHECK_DIR, "server_secret.dat");
     private static final String CHARS = "?,=+6a_]Qyfv6-vr+Vf-bnt?G=K*Z/#4b?ClEarfyBg*DE]gGju3b+/._CHeck8F)pP{mW*4%n-D.*";
 
     // generate 100 random chars

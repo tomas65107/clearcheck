@@ -5,10 +5,8 @@ import com.tomas65107.clearcheck.ui.ClearCheckTransparencyScreen;
 import com.tomas65107.clearcheck.ui.SavedTokensScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,10 +26,15 @@ public abstract class MultiplayerScreenMixin extends Screen {
         super(title);
     }
 
-    @Inject(method = "init", at = @At("TAIL"), cancellable = true)
+    @Inject(method = "init", at = @At("TAIL"))
     private void transparencyAlert(CallbackInfo ci) {
-        if (Configs.HIDE_CONSENT_SCREEN.isFalse()) {
-            this.minecraft.setScreen(new ClearCheckTransparencyScreen(this));
+        if (Configs.CONSENT_GIVEN.isFalse()) {
+            Minecraft minecraft = this.minecraft;
+            if (minecraft != null) {
+                minecraft.tell(() -> {
+                    if (minecraft.screen == this) minecraft.setScreen(new ClearCheckTransparencyScreen(this));
+                });
+            }
         }
     }
 

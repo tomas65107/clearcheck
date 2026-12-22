@@ -1,11 +1,13 @@
 package com.tomas65107.clearcheck;
 
+import com.tomas65107.clearcheck.ui.SandboxingWarningScreen;
+import com.tomas65107.managers.DirectoryManager;
 import com.tomas65107.managers.TokenManager;
 import com.tomas65107.networking.JoinHandshake;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,10 +16,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-
-import java.util.List;
 
 import static net.neoforged.neoforge.network.PacketDistributor.sendToServer;
 
@@ -26,12 +27,11 @@ import static net.neoforged.neoforge.network.PacketDistributor.sendToServer;
 // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
 @EventBusSubscriber(modid = clearcheck.MODID, value = Dist.CLIENT)
 public class clearcheckClient {
+    static boolean firstClientTickPassed = false;
+
     public clearcheckClient(ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
-
-    private static final ResourceLocation ICON_ID = ResourceLocation.fromNamespaceAndPath("clearcheck", "textures/gui/icon_id.png");
-    private static final ResourceLocation ICON_NO_ID = ResourceLocation.fromNamespaceAndPath("clearcheck", "textures/gui/icon_no_id.png");
 
     @SubscribeEvent
     public static void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -42,12 +42,28 @@ public class clearcheckClient {
         if (serverIp.equals("singleplayer")) return;
 
         clearcheck.LOGGER.debug("Joined server: " + serverIp);
+
+        if (Configs.CONSENT_GIVEN.isFalse()) {
+            clearcheck.LOGGER.warn("Consent has not been given, not interfering with normal join code. Please restart Minecraft and give consent!");
+            return;
+        }
         if (TokenManager.retrieveForServer(serverIp) != null) {
             sendToServer(new JoinHandshake(InfoCollector.getMods(), InfoCollector.getResourcePacks(), InfoCollector.getUserInfo(), TokenManager.retrieveForServer(serverIp)));
         } else {
             sendToServer(new JoinHandshake(InfoCollector.getMods(), InfoCollector.getResourcePacks(), InfoCollector.getUserInfo(), "not_stated"));
         }
 
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (DirectoryManager.IS_SANDBOXED) {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.screen instanceof TitleScreen && !firstClientTickPassed) {
+                minecraft.setScreen(new SandboxingWarningScreen());
+                firstClientTickPassed = true;
+            }
+        }
     }
 
     public static void renderServerIcon(int top, int left, int width, GuiGraphics guiGraphics, String ip, int mouseX, int mouseY) {
@@ -58,7 +74,7 @@ public class clearcheckClient {
         if (!savedTokenForServer) return;
 
         guiGraphics.blit(
-                ICON_ID,
+                ResourceLocation.fromNamespaceAndPath("clearcheck", "textures/gui/icon_id.png"),
                 iconX,
                 iconY,
                 0,
@@ -76,22 +92,6 @@ public class clearcheckClient {
                     Component.translatable("gui.clearcheck.token_saved")
             );
         }
-    }
-
-    public static Component joinComponents(List<Component> components) {
-        if (components.isEmpty()) {
-            return Component.empty();
-        }
-
-        MutableComponent result = components.getFirst().copy();
-
-        for (int i = 1; i < components.size(); i++) {
-            result.append("\n");
-            result.append(components.get(i));
-        }
-
-        System.out.println(result);
-        return result;
     }
 
     @SubscribeEvent

@@ -3,7 +3,6 @@ package com.tomas65107.managers;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import com.tomas65107.clearcheck.clearcheck;
 import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.io.File;
@@ -15,9 +14,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class DataManager {
+public class ServerDataManager {
 
-    public static final File SERVER_DATA = new File(clearcheck.CLEARCHECK_DIR, "clearcheck_data.json");
+    public static final File SERVER_DATA = new File(DirectoryManager.CLEARCHECK_DIR, "clearcheck_data.json");
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     public static Map<String, String> lastLoginPlayerHistory = new HashMap<>();
     public static Map<String, String> lastLoginPlayerBannedModifications = new HashMap<>();

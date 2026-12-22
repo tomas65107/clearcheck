@@ -63,10 +63,10 @@ public abstract class DisconnectedScreenMixin extends Screen {
         layout.defaultCellSetting().alignHorizontallyCenter().padding(10);
         layout.addChild(new StringWidget(Component.translatable("gui.clearcheck.disconnected"), this.font));
         layout.defaultCellSetting().alignHorizontallyCenter().padding(3);
-        layout.addChild(new MultiLineTextWidget(Component.translatable("clearcheck."+disconnectType.id+".title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), this.font).setMaxWidth(this.width - 90).setCentered(true));
-        layout.addChild(new MultiLineTextWidget(Component.translatable("clearcheck."+disconnectType.id+".message"), this.font).setMaxWidth(this.width - 90).setCentered(true));
-        if (!Component.translatable("clearcheck."+disconnectType.id+".explanation").getString().equals("clearcheck."+disconnectType.id+".explanation"))
-            layout.addChild(new MultiLineTextWidget(Component.translatable("clearcheck."+disconnectType.id+".explanation").withStyle(ChatFormatting.GRAY), Minecraft.getInstance().font).setMaxWidth(this.width - 90).setCentered(false));
+        layout.addChild(new MultiLineTextWidget(Component.translatable("disconnection.clearcheck."+disconnectType.id+".title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), this.font).setMaxWidth(this.width - 90).setCentered(true));
+        layout.addChild(new MultiLineTextWidget(Component.translatable("disconnection.clearcheck."+disconnectType.id+".message"), this.font).setMaxWidth(this.width - 90).setCentered(true));
+        if (!Component.translatable("disconnection.clearcheck."+disconnectType.id+".explanation").getString().equals("disconnection.clearcheck."+disconnectType.id+".explanation"))
+            layout.addChild(new MultiLineTextWidget(Component.translatable("disconnection.clearcheck."+disconnectType.id+".explanation").withStyle(ChatFormatting.GRAY), Minecraft.getInstance().font).setMaxWidth(this.width - 90).setCentered(false));
         layout.defaultCellSetting().alignHorizontallyCenter().padding(10);
         renderPayload(disconnectType, reason.getString());
 

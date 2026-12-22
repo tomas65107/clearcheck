@@ -1,6 +1,7 @@
 package com.tomas65107.clearcheck;
 
-import com.tomas65107.managers.DataManager;
+import com.tomas65107.managers.DirectoryManager;
+import com.tomas65107.managers.ServerDataManager;
 import com.tomas65107.managers.ServerSecret;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
@@ -16,7 +17,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
-import static com.tomas65107.managers.DirectoryManager.prepareDirectory;
 import static com.tomas65107.managers.ServerSecret.SERVER_SECRET;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -24,11 +24,12 @@ import static com.tomas65107.managers.ServerSecret.SERVER_SECRET;
 public class clearcheck {
 
     public static final String MODID = "clearcheck";
-    public static String CLEARCHECK_DIR;
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public clearcheck(IEventBus modEventBus, ModContainer modContainer) {
-        CLEARCHECK_DIR = prepareDirectory();
+
+        // initialise
+        DirectoryManager.setup();
 
         modContainer.registerConfig(
                 ModConfig.Type.SERVER,
@@ -51,7 +52,7 @@ public class clearcheck {
         if (!FMLEnvironment.dist.isDedicatedServer()) return;
 
         if (!SERVER_SECRET.exists()) ServerSecret.generateNewDat();
-        DataManager.load();
+        ServerDataManager.load();
 
         LOGGER.info("finished loading PlayerDataManager and server secret");
     }

@@ -1,6 +1,6 @@
 package com.tomas65107.clearcheck;
 
-import com.tomas65107.managers.DataManager;
+import com.tomas65107.managers.ServerDataManager;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.CommandEvent;
@@ -19,7 +19,7 @@ public class PlayerCommandsWatcher {
         String commandName = command.split("\\s+", 2)[0];
 
         if (commandName != null) {
-            for (var cmd : DataManager.commandsToTrack)
+            for (var cmd : ServerDataManager.commandsToTrack)
                 if (commandName.equalsIgnoreCase(cmd)) {
                     clearcheck.LOGGER.info("Player " + player.getName() + " executed: /" + command);
                     return;
